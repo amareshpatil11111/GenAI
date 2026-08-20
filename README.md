@@ -150,13 +150,14 @@ GROQ_MODEL=qwen/qwen3.6-27b
 | `GROQ_API_KEY` | Your Groq API authentication key | *Required* |
 | `GROQ_MODEL` | Groq model identifier | `qwen/qwen3.6-27b` |
 
-> *Tip: You can also use other Groq supported models such as `llama-3.3-70b-versatile`, `mixtral-8x7b-32768`, etc.*
+> *Tip: You can also use other Groq supported models such as `llama-3.3-70b-versatile`, `llama-3.1-8b-instant`, `gemma2-9b-it`, etc.*
 
 ---
 
 ## 💻 Running the Project
 
-Start Jarvis by running:
+### 1. Command Line Interface (CLI)
+Start Jarvis in the terminal by running:
 
 ```bash
 python main.py
@@ -170,6 +171,18 @@ You can ask me to perform calculations or chat with me.
 
 You: 
 ```
+
+### 2. Streamlit Web UI (Simple Interface)
+Start Jarvis in your web browser by running:
+
+```bash
+streamlit run main.py
+```
+
+This launches a simple, clean native Streamlit chat interface in your browser featuring:
+*   **Active Chat Stream**: Seamless real-time token streaming using Groq's fast inference.
+*   **Model Selection**: Easily switch Groq models directly from the sidebar.
+*   **Interactive Tool Notifications**: Toast alerts and execution output displays for tools (`calculator`, `say_hello`, `get_current_time`).
 
 ---
 
