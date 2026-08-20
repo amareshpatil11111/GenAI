@@ -216,3 +216,6 @@ def get_current_time() -> str:
 # Add to tools array inside main():
 tools = [calculator, say_hello, get_current_time]
 ```
+This project is licenced under the MLT Licence.
+
+i will update the README.md after making any changes in the code
