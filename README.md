@@ -1,0 +1,218 @@
+# 🤖 Jarvis - AI Assistant
+
+Jarvis is an intelligent, tool-augmented conversational AI assistant built in Python using **LangGraph**, **LangChain Core**, and **Groq**'s ultra-fast LLM inference engine. It utilizes the **ReAct** (Reasoning and Acting) agent architecture to understand user queries, dynamically invoke specialized tools when needed, and stream real-time responses directly to the terminal.
+
+---
+
+## 📑 Table of Contents
+- [Features](#-features)
+- [Architecture](#-architecture)
+- [Workflow](#-workflow)
+- [Project Structure](#-project-structure)
+- [Prerequisites](#-prerequisites)
+- [Getting Started & Installation](#-getting-started--installation)
+- [Configuration](#-configuration)
+- [Running the Project](#-running-the-project)
+- [Usage Examples](#-usage-examples)
+- [Extending Jarvis (Adding Custom Tools)](#-extending-jarvis-adding-custom-tools)
+
+---
+
+## ✨ Features
+
+- **⚡ Blazing-Fast LLM Inference**: Powered by Groq's LPUs using models like `qwen/qwen3.6-27b`.
+- **🧠 ReAct Agent Paradigm**: Employs LangGraph's prebuilt ReAct architecture for structured reasoning, tool selection, and execution.
+- **🛠️ Extensible Tool System**: Easily define and attach custom tools using LangChain's `@tool` decorator.
+- **🌊 Real-Time Streaming**: Streams tokens directly to the console for a fluid conversational experience.
+- **🔒 Environment Configuration**: Safely manages API credentials and model configurations using `.env` files.
+
+---
+
+## 🏛️ Architecture
+
+The project is structured around the modular LangGraph agent framework and Groq's chat model integration:
+
+```mermaid
+graph TD
+    User([👤 User / CLI]) -->|Input Query| Main[main.py: CLI Interaction Loop]
+    Main -->|HumanMessage| Agent[LangGraph ReAct Agent]
+    
+    subgraph Core Agent Reasoning Loop
+        Agent <-->|Inference & Function Calling| Groq[ChatGroq LLM Engine]
+        Agent -->|Decide Action| Decision{Needs Tool?}
+        Decision -- Yes --> ToolExec[Execute Tool Node]
+        ToolExec --> Calculator[🧮 Calculator Tool]
+        ToolExec --> SayHello[👋 Say Hello Tool]
+        ToolExec --> CustomTools[🧩 Future Tools...]
+        Calculator -->|Result| Agent
+        SayHello -->|Result| Agent
+        CustomTools -->|Result| Agent
+        Decision -- No --> Generate[Formulate Final Answer]
+    end
+
+    Generate -->|Token Stream| Main
+    Main -->|Stream Output| User
+```
+
+### Key Components
+
+1. **CLI Interface Loop (`main.py`)**: Prompts user input, formats messages as `HumanMessage`, and iterates over response chunks via `agent_executor.stream()`.
+2. **ReAct Agent (`create_react_agent`)**: Coordinates reasoning steps, tool calling, and response synthesis. Configured with a system persona identifying the agent as *Jarvis*.
+3. **LLM Provider (`ChatGroq`)**: Interacts with the Groq API endpoint to produce deterministic responses (`temperature=0`).
+4. **Tools Layer (`@tool`)**:
+   - `calculator(a, b)`: Evaluates basic arithmetic operations.
+   - `say_hello(name)`: Generates personalized greetings.
+
+---
+
+## 🔄 Workflow
+
+```
+[User Input] 
+     │
+     ▼
+[HumanMessage Created] 
+     │
+     ▼
+[LLM Evaluates Query] 
+     │
+     ├─► Case A: General Chat / Knowledge Question
+     │      └─► Direct response synthesized
+     │
+     └─► Case B: Action Required (e.g., "Add 45 and 55")
+            ├─► Tool call requested: `calculator(45, 55)`
+            ├─► Tool executed -> Output: `The sum of 45.0 and 55.0 is 100.0`
+            └─► Observation fed back to LLM to construct final answer
+     │
+     ▼
+[Real-Time Token Streaming to Console]
+```
+
+---
+
+## 📁 Project Structure
+
+```text
+Jarvis/
+├── .env                # Environment variables (API keys, model selection)
+├── .gitignore          # Files and directories ignored by Git
+├── main.py             # Application entry point, tools, and interaction loop
+├── requirements.txt    # Python package dependencies
+└── README.md           # Project documentation
+```
+
+---
+
+## 📋 Prerequisites
+
+- **Python**: Version `3.10` or higher
+- **Groq API Key**: A valid API key from [Groq Console](https://console.groq.com/)
+
+---
+
+## 🚀 Getting Started & Installation
+
+### 1. Clone or Open the Repository
+```bash
+cd /path/to/Jarvis
+```
+
+### 2. Create and Activate a Virtual Environment
+- **Windows (Command Prompt / PowerShell)**:
+  ```powershell
+  python -m venv .venv
+  .venv\Scripts\activate
+  ```
+- **macOS / Linux**:
+  ```bash
+  python3 -m venv .venv
+  source .venv/bin/activate
+  ```
+
+### 3. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## ⚙️ Configuration
+
+Create or update the `.env` file in the root directory:
+
+```env
+GROQ_API_KEY=your_groq_api_key_here
+GROQ_MODEL=qwen/qwen3.6-27b
+```
+
+| Variable | Description | Default |
+| :--- | :--- | :--- |
+| `GROQ_API_KEY` | Your Groq API authentication key | *Required* |
+| `GROQ_MODEL` | Groq model identifier | `qwen/qwen3.6-27b` |
+
+> *Tip: You can also use other Groq supported models such as `llama-3.3-70b-versatile`, `mixtral-8x7b-32768`, etc.*
+
+---
+
+## 💻 Running the Project
+
+Start Jarvis by running:
+
+```bash
+python main.py
+```
+
+Once running, you will be greeted with:
+```text
+Initializing Groq model: qwen/qwen3.6-27b...
+Welcome! I'm Jarvis, your AI assistant. Type 'quit' to exit.
+You can ask me to perform calculations or chat with me.
+
+You: 
+```
+
+---
+
+## 💬 Usage Examples
+
+### 1. Basic Conversation
+```text
+You: Who are you?
+Jarvis: I am Jarvis, your intelligent and polite AI assistant. How may I assist you today?
+```
+
+### 2. Tool Invocation - Calculator
+```text
+You: What is 128 plus 512?
+Tool has been called.
+Jarvis: The sum of 128.0 and 512.0 is 640.0.
+```
+
+### 3. Tool Invocation - Greeting
+```text
+You: Greet John
+Tool has been called.
+Jarvis: Hello John, I hope you are well today!
+```
+
+### 4. Exit
+```text
+You: quit
+```
+
+---
+
+## 🧩 Extending Jarvis (Adding Custom Tools)
+
+To equip Jarvis with new capabilities, define a new function using the `@tool` decorator in [main.py](file:///c:/Users/Adars/OneDrive/Desktop/Jarvis/main.py) and add it to the `tools` list:
+
+```python
+@tool
+def get_current_time() -> str:
+    """Useful for checking the current date and time."""
+    from datetime import datetime
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+# Add to tools array inside main():
+tools = [calculator, say_hello, get_current_time]
+```
