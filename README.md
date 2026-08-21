@@ -30,12 +30,15 @@ Jarvis is an intelligent, tool-augmented conversational AI assistant built in Py
 
 ## 🏛️ Architecture
 
-The project is structured around the modular LangGraph agent framework and Groq's chat model integration:
+The project is structured around the modular LangGraph agent framework and Groq's chat model integration, supporting both CLI and Web browser interfaces:
 
 ```mermaid
 graph TD
-    User([👤 User / CLI]) -->|Input Query| Main[main.py: CLI Interaction Loop]
-    Main -->|HumanMessage| Agent[LangGraph ReAct Agent]
+    UserCLI([👤 User / CLI]) -->|python main.py| MainCLI[main.py: CLI Interaction Loop]
+    UserWeb([🌐 User / Browser]) -->|streamlit run main.py| MainWeb[main.py: Streamlit Web UI]
+    
+    MainCLI -->|HumanMessage| Agent[LangGraph ReAct Agent]
+    MainWeb -->|HumanMessage| Agent
     
     subgraph Core Agent Reasoning Loop
         Agent <-->|Inference & Function Calling| Groq[ChatGroq LLM Engine]
@@ -43,25 +46,30 @@ graph TD
         Decision -- Yes --> ToolExec[Execute Tool Node]
         ToolExec --> Calculator[🧮 Calculator Tool]
         ToolExec --> SayHello[👋 Say Hello Tool]
+        ToolExec --> CurrentTime[📅 Get Current Time Tool]
         ToolExec --> CustomTools[🧩 Future Tools...]
         Calculator -->|Result| Agent
         SayHello -->|Result| Agent
+        CurrentTime -->|Result| Agent
         CustomTools -->|Result| Agent
         Decision -- No --> Generate[Formulate Final Answer]
     end
 
-    Generate -->|Token Stream| Main
-    Main -->|Stream Output| User
+    Generate -->|Token Stream| MainCLI
+    Generate -->|Token Stream| MainWeb
 ```
 
 ### Key Components
 
-1. **CLI Interface Loop (`main.py`)**: Prompts user input, formats messages as `HumanMessage`, and iterates over response chunks via `agent_executor.stream()`.
+1. **Unified Application Entrypoint (`main.py`)**:
+   - **CLI Interface**: Standard terminal interactive prompt when executed directly.
+   - **Streamlit Web UI**: Simple, clean chat interface when executed with `streamlit run main.py`.
 2. **ReAct Agent (`create_react_agent`)**: Coordinates reasoning steps, tool calling, and response synthesis. Configured with a system persona identifying the agent as *Jarvis*.
 3. **LLM Provider (`ChatGroq`)**: Interacts with the Groq API endpoint to produce deterministic responses (`temperature=0`).
 4. **Tools Layer (`@tool`)**:
    - `calculator(a, b)`: Evaluates basic arithmetic operations.
    - `say_hello(name)`: Generates personalized greetings.
+   - `get_current_time()`: Retrieves the current system date and time.
 
 ---
 
@@ -221,14 +229,15 @@ To equip Jarvis with new capabilities, define a new function using the `@tool` d
 
 ```python
 @tool
-def get_current_time() -> str:
-    """Useful for checking the current date and time."""
-    from datetime import datetime
-    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+def get_weather(location: str) -> str:
+    """Useful for checking the current weather in a given location."""
+    # This is a mock implementation
+    return f"The weather in {location} is currently sunny and 22°C."
 
-# Add to tools array inside main():
-tools = [calculator, say_hello, get_current_time]
+# Add to tools array inside main.py:
+tools = [calculator, say_hello, get_current_time, get_weather]
 ```
-This project is licenced under the MLT Licence.
 
-i will update the README.md after making any changes in the code
+This project is licensed under the MIT License.
+
+*Note: The README.md will be kept updated with any changes made to the codebase.*
