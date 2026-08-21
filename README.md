@@ -238,6 +238,29 @@ def get_weather(location: str) -> str:
 tools = [calculator, say_hello, get_current_time, get_weather]
 ```
 
+---
+
+## ☁️ Deploying to Streamlit Community Cloud
+
+You can deploy this application for free on [Streamlit Community Cloud](https://share.streamlit.io/).
+
+### 1. Push to GitHub
+Make sure your project repository is pushed to a public or private GitHub repository.
+
+### 2. Configure Secrets on Streamlit Cloud
+Since `.env` is ignored by Git, you must configure your API keys in the Streamlit Cloud Dashboard:
+1. Log in to [Streamlit Community Cloud](https://share.streamlit.io/) and click **New App**.
+2. Select your repository, branch, and set the **Main file path** to `main.py`.
+3. Click on **Advanced settings** (or the gear icon next to your app).
+4. In the **Secrets** text area, paste your environment variables in TOML format (see [.streamlit/secrets.toml.example](file:///.streamlit/secrets.toml.example) for reference):
+   ```toml
+   GROQ_API_KEY = "your-actual-groq-api-key"
+   GROQ_MODEL = "qwen/qwen3.6-27b"
+   ```
+5. Click **Save** and click **Deploy**.
+
+---
+
 This project is licensed under the MIT License.
 
 *Note: The README.md will be kept updated with any changes made to the codebase.*
